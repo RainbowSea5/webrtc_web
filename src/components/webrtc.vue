@@ -69,7 +69,7 @@ const useSystemAudio = ref(false)
 const useSystemVideo = ref(false)
 let videoButtonText=ref("共享画面")
 let memberList = ref(null)
-let MeetingId = ref("58")
+let MeetingId = ref("272534769389701")
 let Leader = ref("null")
 let sharedAudio = {
     pc : null,
@@ -258,12 +258,12 @@ async function start(is_audio) {
         user_id: mqttStore.getClientId(),
     }
     const str = JSON.stringify(msg)
-    mqttStore.publish("device/meeting/58",str)
+    mqttStore.publish("device/meeting/"+MeetingId.value,str)
 }
 
 async function onP2PMsg(obj) {
     // text.value += "\n"+ JSON.stringify(obj);
-    console.log("收到消息" + obj)
+    console.log("收到消息" + JSON.stringify(obj))
     const type = obj?.type
     const err_id = obj?.err_id
     let have_error = !!err_id
@@ -274,7 +274,7 @@ async function onP2PMsg(obj) {
 
     switch (type) {
         case MessageType.MeetingSyncRoomStatus: {
-            MeetingId = obj.id
+            MeetingId.value = obj.id
             Leader = obj.leader
             let members = obj.members
             console.log(obj)
@@ -389,7 +389,7 @@ async function playStream(target_user_id,is_audio){
         target_user_id: target_user_id
     }
     const str = JSON.stringify(msg)
-    mqttStore.publish("device/meeting/58",str)
+    mqttStore.publish("device/meeting/"+MeetingId.value,str)
 }
 
 async function closeDomPlayer(dom_obj){
@@ -541,14 +541,14 @@ async function onMeetingEvent(obj) {
 }
 onMounted(() => {
     mqttStore.on('device/p2p/' + mqttStore.getClientId(), onP2PMsg)
-    mqttStore.on('device/meeting/58/event', onMeetingEvent)
+    mqttStore.on('device/meeting/'+MeetingId.value+'/event', onMeetingEvent)
     let x = {type:300,user_id : mqttStore.getClientId()}
-    mqttStore.publish("device/meeting/58",JSON.stringify(x))
+    mqttStore.publish("device/meeting/"+MeetingId.value,JSON.stringify(x))
 })
 
 onUnmounted(() => {
     mqttStore.off('device/p2p/' + mqttStore.getClientId(), onP2PMsg)
-    mqttStore.off('device/meeting/58/event', onMeetingEvent)
+    mqttStore.off('device/meeting/' + MeetingId + '/event', onMeetingEvent)
 })
 onUnmounted(() => {
     sharedVideo.pc?.close()

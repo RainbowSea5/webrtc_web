@@ -12,11 +12,13 @@ export const useMqttStore = defineStore('mqtt', {
     }),
 
     actions: {
-        connect(client_id,is_connected,onConnected) {
+        connect(addr,client_id,is_connected,onConnected) {
             this.disconnect();
 //            if (this.client) return
             this.client_id = client_id
-            this.client = mqtt.connect('ws://192.168.10.127:9810/mqtt',{
+            let url =  'ws://' + addr +':9810/mqtt';
+            console.log(url)
+            this.client = mqtt.connect(url,{
                 clientId: client_id, //Web_1
                 clean: true,
                 keepalive: 70,
